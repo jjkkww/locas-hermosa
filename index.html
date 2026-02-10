@@ -1,0 +1,179 @@
+html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>SISTEMA B018</title>
+<style>
+body{
+  background:#0f0f0f;
+  color:#e6e6e6;
+  font-family: monospace;
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+#container{
+  width:100%;
+  max-width:700px;
+  background:#1a1a1a;
+  border-radius:12px;
+  padding:20px;
+}
+#chat{
+  min-height:250px;
+  white-space:pre-line;
+  margin-bottom:20px;
+}
+.system{ color:#8fd3f4; }
+.abigail{ color:#b7f7c2; }
+#bar{
+  height:18px;
+  background:#333;
+  border-radius:10px;
+  overflow:hidden;
+  margin-bottom:15px;
+}
+#barFill{
+  height:100%;
+  width:30%;
+  background:linear-gradient(90deg,#ff4d4d,#f7d046,#4dff88);
+  transition:width 0.4s;
+}
+button{
+  width:100%;
+  margin:6px 0;
+  padding:10px;
+  background:#2a2a2a;
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+button:hover{ background:#444; }
+</style>
+</head>
+
+<body>
+<div id="container">
+
+<div id="bar"><div id="barFill"></div></div>
+<div id="chat"></div>
+<div id="choices"></div>
+
+</div>
+
+<script>
+let agrado = 30;
+let noviaIndex = 0;
+
+const novias = [
+  {nombre:"Abigail", origen:"Cajamarca", rasgo:"altamente sensible"},
+  {nombre:"Elena", origen:"Arequipa", rasgo:"controladora emocional"},
+  {nombre:"Mara", origen:"Cusco", rasgo:"distante pero dependiente"}
+];
+
+function updateBar(){
+  document.getElementById("barFill").style.width = agrado + "%";
+}
+
+function show(text, opciones=[]){
+  document.getElementById("chat").innerHTML = text;
+  const c = document.getElementById("choices");
+  c.innerHTML="";
+  opciones.forEach(o=>{
+    const b=document.createElement("button");
+    b.textContent=o.text;
+    b.onclick=o.action;
+    c.appendChild(b);
+  });
+  updateBar();
+}
+
+function startGame(){
+  agrado = 30;
+  let n = novias[noviaIndex];
+  show(
+`[B018] Simulación iniciada.
+Novia generada: ${n.nombre}
+Origen: ${n.origen}
+Perfil: ${n.rasgo}
+
+Ella se va a su habitación tras tu pregunta sobre su padre.
+Nivel de agrado: ${agrado}%`,
+[
+ {text:"A) Vas a verla", action:()=>{agrado=45; episodio2();}},
+ {text:"B) Esperas", action:()=>{agrado=25; episodio2();}},
+ {text:"C) No haces nada", action:()=>{agrado=15; episodio2();}},
+ {text:"D) Haces otra cosa", action:()=>{agrado=10; episodio2();}}
+]);
+}
+
+function episodio2(){
+  show(
+`[B018] EPISODIO 2 — EL PARQUE
+Pasa una chica que es totalmente tu tipo.
+Nivel de agrado: ${agrado}%`,
+[
+ {text:"A) La miras", action:()=>{agrado-=15; episodio3();}},
+ {text:"B) No miras", action:()=>{agrado+=10; episodio3();}},
+ {text:"C) Preguntas si es linda", action:()=>{agrado-=10; episodio3();}}
+]);
+}
+
+function episodio3(){
+  show(
+`[B018] EPISODIO FINAL
+Ella quiere decirte algo importante mientras ves una película.
+Nivel de agrado: ${agrado}%`,
+[
+ {text:"A) Paras la película y escuchas", action:finalBueno},
+ {text:"B) Sigues viendo", action:finalMalo},
+ {text:"C) Dices después hablamos", action:finalCritico}
+]);
+}
+
+function finalBueno(){
+  show(
+`[RESULTADO]
+La escuchas.
+Ella habla de su estrés y su trauma.
+
+SIMULACIÓN SUPERADA
+${novias[noviaIndex].nombre} sobrevive.`,
+[{text:"🔁 Reiniciar (nueva novia)", action:restart}]
+);
+}
+
+function finalMalo(){
+  show(
+`[RESULTADO]
+Se siente desplazada.
+Colapso emocional.
+
+FIN DEL JUEGO.`,
+[{text:"🔁 Reiniciar (nueva novia)", action:restart}]
+);
+}
+
+function finalCritico(){
+  show(
+`[RESULTADO]
+Negligencia emocional.
+Pérdida irreversible.
+
+FIN DEL JUEGO.`,
+[{text:"🔁 Reiniciar (nueva novia)", action:restart}]
+);
+}
+
+function restart(){
+  noviaIndex = (noviaIndex + 1) % novias.length;
+  startGame();
+}
+
+startGame();
+</script>
+
+</body>
+</html>
